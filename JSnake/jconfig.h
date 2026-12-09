@@ -92,7 +92,7 @@ typedef struct Schlange
 }snake_t;
 
 
-typedef struct Schaltfläche
+typedef struct Schaltflaeche
 {
 	coordinates_t position;
 	coordinates_t size;
