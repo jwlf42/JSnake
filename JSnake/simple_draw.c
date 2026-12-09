@@ -269,14 +269,14 @@ int GetMouseX(void)
 	if (hDDE_data == NULL)										// Fehlerabfrage
 	{
 		fprintf(stderr, "\n*** Abfrage der Daten von SimpleDraw DDE fehlgeschlagen!\n");
-		hConversation = NULL; //####
+		hConversation = NULL;                                   // #####
 		return 0;
 	}
 
 	DdeGetData(hDDE_data, (BYTE*)buffer, 24, 0);				// uebertragene Daten in Puffer schreiben
 	PosX = 0;
 	sscanf(buffer, "%d", &PosX);								// Daten von Puffer in PosX schreiben
-	DdeFreeDataHandle(hDDE_data);
+	DdeFreeDataHandle(hDDE_data);                               //##### 
 	Sleep(REQUEST_DELAY);
 
 	return PosX;
@@ -303,14 +303,14 @@ int GetMouseY(void)
 	if (hDDE_data == NULL)
 	{
 		fprintf(stderr, "\n*** Abfrage der Daten von SimpleDraw DDE fehlgeschlagen!\n");
-		hConversation = NULL;
+		hConversation = NULL;                                   //#####            
 		return 0;
 	}
 
 	DdeGetData(hDDE_data, (BYTE*)buffer, 24, 0);
 	PosY = 0;
 	sscanf(buffer, "%d", &PosY);
-	DdeFreeDataHandle(hDDE_data);
+	DdeFreeDataHandle(hDDE_data);                               //#####
 	Sleep(REQUEST_DELAY);
 
 	return PosY;
@@ -339,14 +339,14 @@ int GetMouseButton(void)
 	if (hDDE_data == NULL)
 	{
 		fprintf(stderr, "\n*** Abfrage der Daten von SimpleDraw DDE fehlgeschlagen!\n");
-		hConversation = NULL;
+		hConversation = NULL;                                   //#####
 		return 0;
 	}
 
 	DdeGetData(hDDE_data, (BYTE*)buffer, 24, 0);
 	MouseButton = 0;
 	sscanf(buffer, "%d", &MouseButton);
-	DdeFreeDataHandle(hDDE_data);
+	DdeFreeDataHandle(hDDE_data);                               //#####
 	Sleep(REQUEST_DELAY);
 
 	return MouseButton;
@@ -374,14 +374,14 @@ int KeyPressed(void)
 	if (hDDE_data == NULL)
 	{
 		fprintf(stderr, "\n*** Abfrage der Daten von SimpleDraw DDE fehlgeschlagen!\n");
-		hConversation = NULL;
+		hConversation = NULL;                                   //#####
 		return 0;
 	}
 
 	DdeGetData(hDDE_data, (BYTE*)buffer, 24, 0);
 	pressedKey = 0;
 	sscanf(buffer, "%d", &pressedKey);
-	DdeFreeDataHandle(hDDE_data);
+	DdeFreeDataHandle(hDDE_data);                               //#####
 	Sleep(REQUEST_DELAY);
 
 	return pressedKey;
@@ -409,14 +409,14 @@ int GetKey(void)
 	if (hDDE_data == NULL)
 	{
 		fprintf(stderr, "\n*** Abfrage der Daten von SimpleDraw DDE fehlgeschlagen!\n");
-		hConversation = NULL;
+		hConversation = NULL;                                   //#####
 		return 0;
 	}
 
 	DdeGetData(hDDE_data, (BYTE*)buffer, 24, 0);
 	gedruckteTaste = 0;
 	sscanf(buffer, "%c", &gedruckteTaste);
-	DdeFreeDataHandle(hDDE_data);
+	DdeFreeDataHandle(hDDE_data);                               //#####
 	Sleep(REQUEST_DELAY);
 
 	return gedruckteTaste;

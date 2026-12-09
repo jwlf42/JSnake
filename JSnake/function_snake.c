@@ -17,30 +17,21 @@
 
 
 /******************************************************
-  Animations update pro frame und berechnung.
-  prüfung ob schlange zum raster animiert wurde
+  Animationsupadate, Berechnung offset
+
 *******************************************************/
-void UpdateAnimation()
+void UpdateAnimation(snake_t *snake)
 {
-    int i; 
+    snake->progress += SPEED;
 
-    Jsnake.progress += SPEED;
-    Jsnake.seg[Jsnake.length - 1].rast.offset = (coordinates_t){ 0,0 };
+    snake->seg[0].rast.offset.x = (snake->seg[0].dir.x) * snake->progress;
+    snake->seg[0].rast.offset.y = (snake->seg[0].dir.y) * snake->progress;
 
-    Jsnake.seg[0].rast.offset.x = (Jsnake.seg[0].dir.x) * Jsnake.progress;
-    Jsnake.seg[0].rast.offset.y = (Jsnake.seg[0].dir.y) * Jsnake.progress;
+    snake->seg[snake->length - 1].rast.size.x = RAST - abs(snake->seg[snake->length - 1].dir.x) * (RAST - snake->progress);
+    snake->seg[snake->length - 1].rast.size.y = RAST - abs(snake->seg[snake->length - 1].dir.y) * (RAST - snake->progress);
 
-    if (Jsnake.seg[Jsnake.length-1].dir.x < 0)
-        Jsnake.seg[Jsnake.length - 1].rast.offset.x = RAST - Jsnake.progress;
-
-    if (Jsnake.seg[Jsnake.length - 1].dir.y < 0)
-        Jsnake.seg[Jsnake.length - 1].rast.offset.y = RAST - Jsnake.progress;
-
-    if (Jsnake.seg[Jsnake.length - 1].dir.x != 0)
-        Jsnake.seg[Jsnake.length - 1].rast.size.x = Jsnake.progress;
-
-    if (Jsnake.seg[Jsnake.length - 1].dir.y != 0)
-        Jsnake.seg[Jsnake.length - 1].rast.size.y = Jsnake.progress;
+    snake->seg[snake->length - 1].rast.offset.x = (snake->seg[snake->length - 1].dir.x < 0) * (RAST - snake->progress);
+    snake->seg[snake->length - 1].rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress);
 
     return;
   }
@@ -51,59 +42,64 @@ void UpdateAnimation()
     Funktion update Rasterlogik und steuerung.
     Kollisionsprüfung und wachstumsprüfung
 *******************************************************/
-void UpdateLogic()
+void UpdateLogic(snake_t* snake)
 {
     int i;
 
-    if (Jsnake.progress >= RAST)
+    if (snake->progress >= RAST)
     {
-        for (i = Jsnake.length - 1; i > 0; i--)
+        for (i = snake->length - 1; i > 0; i--)
         {
-            Jsnake.seg[i] = Jsnake.seg[i - 1];
+            snake->seg[i] = snake->seg[i - 1];
         }
-        Jsnake.seg[Jsnake.length - 1].rast.color = COLOR_WHITE;
-        Jsnake.seg[0].rast.pos = Jsnake.target.pos;
-        Jsnake.progress = 0;
+
+        snake->seg[snake->length - 1].rast.color = COLOR_WHITE;
+        snake->seg[0].rast.pos = snake->target.pos;
+        snake->progress = 0;
     }
 
-    InputControl(&Jsnake.dir);
+    InputControl(&snake->dir);
 
-    if (Jsnake.seg[0].rast.pos.x == Jsnake.target.pos.x && Jsnake.seg[0].rast.pos.y == Jsnake.target.pos.y)
+    if (snake->seg[0].rast.pos.x == snake->target.pos.x &&
+        snake->seg[0].rast.pos.y == snake->target.pos.y)
     {
-        Jsnake.seg[0].dir = Jsnake.dir;
-        Jsnake.target.pos.x = Jsnake.seg[0].rast.pos.x + Jsnake.dir.x;
-        Jsnake.target.pos.y = Jsnake.seg[0].rast.pos.y + Jsnake.dir.y;
+        snake->seg[0].dir = snake->dir;
 
-        if (Jsnake.target.pos.x <= 2 || Jsnake.target.pos.x >= FIELD_WIDTH+2 || Jsnake.target.pos.y <= 8 || Jsnake.target.pos.y >= FIELD_HEIGHT + 8)
-        { 
-            gamestate=gameover;
+        snake->target.pos.x = snake->seg[0].rast.pos.x + snake->dir.x;
+        snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
+
+        if (snake->target.pos.x <= 2 || snake->target.pos.x >= FIELD_WIDTH + 2 || snake->target.pos.y <= 8 || snake->target.pos.y >= FIELD_HEIGHT + 8)
+        {
+            gamestate = gameover;
         }
 
-        for ( i = 1; i <= Jsnake.length - 1; i++)
+        for (i = 1; i <= snake->length - 1; i++)
         {
-            if (Jsnake.target.pos.x == Jsnake.seg[i].rast.pos.x && Jsnake.target.pos.y == Jsnake.seg[i].rast.pos.y)
+            if (snake->target.pos.x == snake->seg[i].rast.pos.x && snake->target.pos.y == snake->seg[i].rast.pos.y)
             {
                 gamestate = gameover;
             }
         }
-        
-        if (Jsnake.seg[0].rast.pos.x == apple.rast.pos.x && Jsnake.seg[0].rast.pos.y == apple.rast.pos.y)
+
+        if (snake->seg[0].rast.pos.x == apple.rast.pos.x && snake->seg[0].rast.pos.y == apple.rast.pos.y)
         {
-            Jsnake.length+=apple.value;
+            snake->length += apple.value;
+
             for (i = 1; i <= apple.value; i++)
             {
-                Jsnake.seg[Jsnake.length - i] = Jsnake.seg[Jsnake.length - apple.value-1];
+                snake->seg[snake->length - i] = snake->seg[snake->length - apple.value - 1];
             }
+
             GenFood(&apple);
             score += apple.value;
-            
+
             if (score > highscore)
                 highscore = score;
-        } 
+        }
     }
+
     return;
 }
-
 
 
 /******************************************************
