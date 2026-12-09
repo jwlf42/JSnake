@@ -57,8 +57,7 @@ void UpdateLogic(snake_t* snake)
         snake->seg[0].rast.pos = snake->target.pos;
         snake->progress = 0;
     }
-
-    InputControl(&snake->dir);
+    SetTurn(snake, InputControl());
 
     if (snake->seg[0].rast.pos.x == snake->target.pos.x &&
         snake->seg[0].rast.pos.y == snake->target.pos.y)
@@ -106,9 +105,9 @@ void UpdateLogic(snake_t* snake)
     Steuerung mit "W,A,S,D" Tasten. Gibt 0 zurück, wenn 
     keine Taste gedrückt oder die gegenteilige gedrückt wurde
 *******************************************************/
-int InputControl(coordinates_t *dir)
+coordinates_t InputControl()
 {
-    coordinates_t current = *dir;
+    coordinates_t current = {0, 0};
     int taste;
 
     // Steuerung mit "W,S,A,D" Tasten 
@@ -134,14 +133,22 @@ int InputControl(coordinates_t *dir)
         break;
     }
 
-    if (current.x != -dir->x || current.y != -dir->y)
-    {
-        *dir = current;
-        return taste;
-    }
-    return 0;
+    return current;
 }
 
+void SetTurn(snake_t* snake, coordinates_t requestedDirection)
+{
+    if (requestedDirection.x == 0 && requestedDirection.y == 0)
+    {
+        return;
+    }
+
+    if (requestedDirection.x != -snake->seg[0].dir.x || requestedDirection.y != -snake->seg[0].dir.y)
+    {
+        snake->dir = requestedDirection;
+    }
+    return;
+}
 
 
 /******************************************************

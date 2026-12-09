@@ -4,7 +4,9 @@
 
 #include "jconfig.h"
 
-int InputControl(coordinates_t* dir);
+coordinates_t InputControl(void);
+
+void SetTurn(snake_t* snake, coordinates_t requestedDirection);
 
 void UpdateAnimation(snake_t* snake);
 

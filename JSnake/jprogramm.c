@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       Jprogramm.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -21,7 +21,7 @@
 
 
 /******************************************************
-   Fenster goeße für simple draw zu Vollbild anpassen
+   Fenster goeï¿½e fï¿½r simple draw zu Vollbild anpassen
    Spielfeld, Buttons und Highscore Initialisieren
 *******************************************************/
 void InitWindow()
@@ -109,7 +109,7 @@ void MenueLoop()
 void GameReadyLoop()
 {
 	button_t* GameReadyButtons[] = {&Hauptmenue};
-	coordinates_t taste = {0,0};
+	coordinates_t input={0,0};
 	const int NUM_GO_BUTTONS = 1;
 	int i;
 
@@ -124,11 +124,13 @@ void GameReadyLoop()
 	{
 		DrawButtons(GameReadyButtons, NUM_GO_BUTTONS);
 
-		if (InputControl(&taste)!=0)
+		input = InputControl();
+
+		if (input.x != 0 || input.y != 0)
 		{
 			gamestate = running;
 			ClearGraphic();
-			InitSnake(&Jsnake, taste, controlColor, 3);
+			InitSnake(&Jsnake, input, controlColor, 3);
 			break;
 		}
 
@@ -183,7 +185,7 @@ void OptionLoop()
 		OptionButtons[i]->needsredraw = 1;
 	}
 	
-	PlaceTextDynamic(60, 150, "Schlangenfarbe wählen", richtung_M);
+	PlaceTextDynamic(60, 150, "Schlangenfarbe wï¿½hlen", richtung_M);
 	PlaceText(client.x / 2 + 150, 150, "Anzeige:");
 
 	while(CheckDDE(&gamestate)==0)
