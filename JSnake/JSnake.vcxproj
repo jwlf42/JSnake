@@ -129,6 +129,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="draw_jprogramm.h" />
+    <ClInclude Include="field.h" />
     <ClInclude Include="function_snake.h" />
     <ClInclude Include="init_sgame.h" />
     <ClInclude Include="jbutton.h" />
@@ -140,6 +141,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="draw_jprogramm.c" />
+    <ClCompile Include="field.c" />
     <ClCompile Include="function_snake.c" />
     <ClCompile Include="init_sgame.c" />
     <ClCompile Include="jbutton.c" />

@@ -1,0 +1,72 @@
+#include <stdlib.h>
+
+#include "field.h"
+
+int Field_Create(field_t* field, coordinates_t size)
+{
+    size_t tile_count;
+
+    if (field == NULL || size.x <= 0 || size.y <= 0)
+        return 0;
+
+    if ((size_t)size.x > (size_t)-1 / (size_t)size.y)
+        return 0;
+
+    tile_count = (size_t)size.x * (size_t)size.y;
+
+    field->tiles = (field_segment_t*)calloc(tile_count, sizeof(field_segment_t));
+    if (field->tiles == NULL)
+        return 0;
+
+    for (int y = 0; y < size.y; y++)
+    {
+        for (int x = 0; x < size.x; x++)
+        {
+            field_segment_t* tile = &field->tiles[y * size.x + x];
+            
+            if (x == 0 || y == 0 || x == size.x - 1 || y == size.y - 1)
+            {
+                tile->type = TILE_WALL;
+                tile->rast.color = COLOR_BLACK;
+            }
+            else
+            {
+                tile->type = TILE_EMPTY;
+                tile->rast.color = COLOR_WHITE;
+            }
+
+            tile->rast.pos.x = x;
+            tile->rast.pos.y = y;
+            tile->rast.size.x = RAST;
+            tile->rast.size.y = RAST;
+            tile->rast.offset.x = 0;
+            tile->rast.offset.y = 0;
+            tile->rast.draw = 1;
+        }
+    }
+    
+    field->size = size;
+    return 1;
+}
+
+field_segment_t* Field_GetTile(field_t* field, int x, int y)
+{
+    if (field == NULL || field->tiles == NULL ||
+        x < 0 || y < 0 || x >= field->size.x || y >= field->size.y)
+    {
+        return NULL;
+    }
+
+    return &field->tiles[y * field->size.x + x];
+}
+
+void Field_Destroy(field_t* field)
+{
+    if (field == NULL)
+        return;
+
+    free(field->tiles);
+    field->tiles = NULL;
+    field->size.x = 0;
+    field->size.y = 0;
+}

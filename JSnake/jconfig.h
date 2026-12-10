@@ -45,6 +45,13 @@ typedef enum Ausrichtung
 } richtung_t;
 
 
+typedef enum Kacheltyp{
+    TILE_EMPTY,
+    TILE_WALL,
+    TILE_BLOCK
+} tile_type_t;
+
+
 typedef struct Koordinaten
 {
 	int x;
@@ -64,7 +71,7 @@ typedef struct Feld
 	coordinates_t size;
 	coordinates_t offset;
 	color_t color;
-	int draw;
+	unsigned char draw;
 }rast_t;
 
 
@@ -92,6 +99,18 @@ typedef struct Schlange
 }snake_t;
 
 
+typedef struct Spielfeldsegment{
+	tile_type_t type;
+	rast_t rast;
+}field_segment_t;
+
+
+typedef struct Spielfeld{
+	field_segment_t *tiles;
+	coordinates_t size; /* x = columns, y = rows */
+}field_t;
+
+
 typedef struct Schaltflaeche
 {
 	coordinates_t position;
@@ -104,6 +123,7 @@ typedef struct Schaltflaeche
 	int hovered;
 	int clicked;
 }button_t;
+
 
 extern gamestatus_t gamestate;
 extern HCONV hConversation;
