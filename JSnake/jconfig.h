@@ -110,6 +110,7 @@ typedef struct Spielfeldsegment{
 typedef struct Spielfeld{
 	field_segment_t *tiles;
 	coordinates_t size; /* x = columns, y = rows */
+	coordinates_t drawOrigin; // Bildschirmursprung in Rasterzellen
 }field_t;
 
 

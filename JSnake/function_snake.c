@@ -76,6 +76,11 @@ void UpdateLogic(snake_t* snake, field_t* field)
         snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
 
         tile = Field_GetTile(field, snake->target.pos.x, snake->target.pos.y);
+        if (tile == NULL)
+        {
+            fprintf(stderr, "Fehler: Ungültige Tile-Koordinaten (%d, %d)\n", snake->target.pos.x, snake->target.pos.y);
+            return;
+        }
 
         switch (tile->type)
         {
@@ -204,9 +209,10 @@ int GenFood(food_t* food, snake_t* snake, field_t* field)
     {
         for (int x = 0; x < field->size.x; x++)
         {
-            field_segment_t* tile = Field_GetTile(field, x, y);
+            field_segment_t* tile = Field_GetTile(field, x+field->drawOrigin.x, y+field->drawOrigin.y);
 
-            if (tile->type == TILE_EMPTY && !SnakeOccupiesTile(snake, x, y))
+            if (tile->type == TILE_EMPTY &&
+                !SnakeOccupiesTile(snake, x + field->drawOrigin.x, y + field->drawOrigin.y))
                 free_tiles++;
         }
     }
@@ -220,14 +226,15 @@ int GenFood(food_t* food, snake_t* snake, field_t* field)
     {
         for (int x = 0; x < field->size.x; x++)
         {
-            field_segment_t* tile = Field_GetTile(field, x, y);
+            field_segment_t* tile = Field_GetTile(field, x+ field->drawOrigin.x, y+field->drawOrigin.y);
 
-            if (tile->type == TILE_EMPTY && !SnakeOccupiesTile(snake, x, y))
+            if (tile->type == TILE_EMPTY &&
+                !SnakeOccupiesTile(snake, x + field->drawOrigin.x, y + field->drawOrigin.y))
             {
                 if (selected_tile == 0)
                 {
-                    food->rast.pos.x = x;
-                    food->rast.pos.y = y;
+                    food->rast.pos.x = x + field->drawOrigin.x;
+                    food->rast.pos.y = y + field->drawOrigin.y;
                     food->rast.draw = 1;
                     tile->type = TILE_FOOD;
                     tile->rast.draw = 0;
