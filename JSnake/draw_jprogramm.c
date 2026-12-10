@@ -168,7 +168,7 @@ void DrawRect(coordinates_t size, int x, int y, color_t farbe, int w)
 void DrawStaticGame()
 {
     PlaceTextDynamic(((gamefield.size.x/2)+gamefield.drawOrigin.x)*RAST, (gamefield.drawOrigin.y - 2) * RAST, "JSnake", richtung_L);
-    PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, ((gamefield.size.y / 2)+2) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
+    PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, (gamefield.drawOrigin.y + 3) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
 
     apple.rast.draw = 1;
     last_highscore = -1;
