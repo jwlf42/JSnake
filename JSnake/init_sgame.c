@@ -27,7 +27,6 @@ void InitGame()
 {
     score = 0;
 
-    InitField(&standardfield);
     if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }, (coordinates_t) { 2, 8 }))
     {
         fprintf(stderr, "\nSpielfeld konnte nicht angelegt werden.\n");
@@ -43,25 +42,6 @@ void InitGame()
         gamestate = gameover;
     DrawStaticGame();
     DrawGame();
-
-    return;
-}
-
-
-
-/*******************************************************
-  Speilfeld Initialisierung
-*******************************************************/
-void InitField(rast_t* spielfeld)
-{
-    //Ausrichtung mit Strichst�rke ber�cksichtigen (Strichst�rke = Rast)
-    spielfeld->pos.x = Rand_Links + (RAST / 2);
-    spielfeld->pos.y = Rand_Oben + (RAST / 2)-1;
-    spielfeld->offset.x = (RAST / 2);
-    spielfeld->offset.y = (RAST / 2);
-    spielfeld->size.x = FIELD_WIDTH*RAST+1;
-    spielfeld->size.y = FIELD_HEIGHT*RAST;
-    spielfeld->draw = 1;
 
     return;
 }

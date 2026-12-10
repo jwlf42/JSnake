@@ -13,12 +13,8 @@ gamestatus_t gamestate = menue;
 coordinates_t screen;
 coordinates_t client;
 coordinates_t clientcenter;
-int Rand_Links;
-int Rand_Oben;
-
 
 snake_t Jsnake;
-rast_t standardfield;
 field_t gamefield;
 food_t apple;
 color_t controlColor;

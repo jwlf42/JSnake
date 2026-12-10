@@ -137,10 +137,7 @@ extern HSZ sd_hsz_topic;
 extern coordinates_t screen;
 extern coordinates_t client;
 extern coordinates_t clientcenter;
-extern int Rand_Links;
-extern int Rand_Oben;
 
-extern rast_t standardfield;
 extern field_t gamefield;
 extern snake_t Jsnake;
 extern food_t apple;

@@ -39,9 +39,6 @@ void InitWindow()
 	clientcenter.x = client.x / 2;
 	clientcenter.y = client.y / 2;
 
-	Rand_Links = 2 * RAST;
-	Rand_Oben = 8 * RAST;
-
 	controlColor = COLOR_SNAKEGREEN;
 
 	ResizeGraphic(0, 0, client.x, client.y);
@@ -186,7 +183,7 @@ void OptionLoop()
 		OptionButtons[i]->needsredraw = 1;
 	}
 	
-	PlaceTextDynamic(60, 150, "Schlangenfarbe w�hlen", richtung_M);
+	PlaceTextDynamic(60, 150, "Schlangenfarbe waehlen", richtung_M);
 	PlaceText(client.x / 2 + 150, 150, "Anzeige:");
 
 	while(CheckDDE(&gamestate)==0)

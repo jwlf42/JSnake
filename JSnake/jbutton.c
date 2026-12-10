@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       jbutton.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #include "jbutton.h"
@@ -34,8 +34,8 @@ void InitButton(button_t* Button, color_t normal, color_t hovered, coordinates_t
 
 
 /******************************************************
-  Anlegen der Buttons mit Startwerten farbe größe etc.
-  Aufrauf der Zuwesiungsfunktion übergabe der Adresse
+  Anlegen der Buttons mit Startwerten farbe grï¿½ï¿½e etc.
+  Aufrauf der Zuwesiungsfunktion ï¿½bergabe der Adresse
 *******************************************************/
 void InitProgrammButtons()
 {
@@ -52,7 +52,7 @@ void InitProgrammButtons()
     InitButton(&hellgrau, COLOR_LIGHTGRAY, COLOR_LIGHTGRAY, OP_B_SIZE, "", clientcenter.x + 100 - (OP_BUTTON / 2), (5 * OP_BUTTON) + 30);
     InitButton(&dunkelblau, COLOR_DARKBLUE, COLOR_DARKBLUE, OP_B_SIZE, "", clientcenter.x + 100 - (OP_BUTTON / 2), (6 * OP_BUTTON) + 60);
 
-    //Zurück zum Hauptmenue
+    //Zurï¿½ck zum Hauptmenue
     InitButton(&Back, COLOR_WHITE, COLOR_DARKGRAY, BACK_B_SIZE, "<-- zurueck", clientcenter.x - (BACK_B_SIZE.x/2), (7 * OP_BUTTON) + 90);
 
     return;
@@ -63,8 +63,8 @@ void InitProgrammButtons()
 void InitGameButtons()
 {
     //Gamebuttons
-    InitButton(&Neustart, COLOR_WHITE, COLOR_LIGHTGREEN, MEDIUM_B_SIZE, "Neustart", standardfield.size.x + 100, standardfield.pos.y + 190);
-    InitButton(&Hauptmenue, COLOR_WHITE, COLOR_LIGHTGRAY, MEDIUM_B_SIZE, "Hauptmenue", standardfield.size.x + 100, standardfield.pos.y + 300);
+    InitButton(&Neustart, COLOR_WHITE, COLOR_LIGHTGREEN, MEDIUM_B_SIZE, "Neustart", (gamefield.drawOrigin.x + gamefield.size.x+2)*RAST , (gamefield.drawOrigin.y+6)*RAST);
+    InitButton(&Hauptmenue, COLOR_WHITE, COLOR_LIGHTGRAY, MEDIUM_B_SIZE, "Hauptmenue", (gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, (gamefield.drawOrigin.y+10)*RAST);
 
     return;
 }
@@ -77,10 +77,10 @@ void InitGameButtons()
 void DrawButtons(button_t** buttons, int count)
 {
     int i;
-    // Durchläuft alle Buttons im Array und ruft UpdateButton und RenderButton für jeden auf
+    // Durchlï¿½uft alle Buttons im Array und ruft UpdateButton und RenderButton fï¿½r jeden auf
     for (i = 0; i < count; i++)
     {
-        // übergebe die Adresse (&) des i-ten Buttons an die DrawButton-Funktionen.
+        // ï¿½bergebe die Adresse (&) des i-ten Buttons an die DrawButton-Funktionen.
         UpdateButtonState(buttons[i]);
         RenderButton(buttons[i]);
     }
@@ -99,12 +99,12 @@ void UpdateButtonState(button_t* b)
     int y_mouse = GetMouseY();
     int washov = b->hovered;
 
-    // Hover prüfen
+    // Hover prï¿½fen
     if (x_mouse > b->position.x && x_mouse < (b->position.x + b->size.x) &&
         y_mouse > b->position.y && y_mouse < (b->position.y + b->size.y))
     {
         b->hovered = 1;
-        b->clicked = GetMouseButton(); // 1 wenn gedrückt
+        b->clicked = GetMouseButton(); // 1 wenn gedrï¿½ckt
     }
     else
     {
@@ -120,8 +120,8 @@ void UpdateButtonState(button_t* b)
 
 
 /******************************************************
-  Rendert einen Button, wenn sich sein Zustand ändert.
-  benötigt die adresse des Buttons
+  Rendert einen Button, wenn sich sein Zustand ï¿½ndert.
+  benï¿½tigt die adresse des Buttons
 *******************************************************/
 void RenderButton(button_t* b)
 {
