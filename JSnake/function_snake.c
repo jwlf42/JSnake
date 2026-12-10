@@ -13,6 +13,7 @@
 #include "init_sgame.h"
 #include "function_snake.h"
 #include "simple_draw.h"
+#include "field.h"
 
 
 
@@ -42,7 +43,7 @@ void UpdateAnimation(snake_t *snake)
     Funktion update Rasterlogik und steuerung.
     Kollisionsprüfung und wachstumsprüfung
 *******************************************************/
-void UpdateLogic(snake_t* snake)
+void UpdateLogic(snake_t* snake, field_t* field)
 {
     int i;
 
@@ -67,10 +68,17 @@ void UpdateLogic(snake_t* snake)
         snake->target.pos.x = snake->seg[0].rast.pos.x + snake->dir.x;
         snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
 
-        if (snake->target.pos.x <= 2 || snake->target.pos.x >= FIELD_WIDTH + 2 || snake->target.pos.y <= 8 || snake->target.pos.y >= FIELD_HEIGHT + 8)
+        field_segment_t* tile = Field_GetTile(field, snake->target.pos.x, snake->target.pos.y);
+        
+        if (tile == NULL || tile->type != TILE_EMPTY)
         {
             gamestate = gameover;
         }
+
+        //if (snake->target.pos.x <= 2 || snake->target.pos.x >= FIELD_WIDTH + 2 || snake->target.pos.y <= 8 || snake->target.pos.y >= FIELD_HEIGHT + 8)
+        //{
+        //    gamestate = gameover;
+        //}
 
         for (i = 1; i <= snake->length - 1; i++)
         {
@@ -89,7 +97,8 @@ void UpdateLogic(snake_t* snake)
                 snake->seg[snake->length - i] = snake->seg[snake->length - apple.value - 1];
             }
 
-            GenFood(&apple);
+            if (!GenFood(&apple, snake, field))
+                gamestate = gameover;
             score += apple.value;
 
             if (score > highscore)
@@ -150,36 +159,70 @@ void SetTurn(snake_t* snake, coordinates_t requestedDirection)
     return;
 }
 
+/******************************************************
+    Belegt Sschlange ein Rasterfeld und gibt 1 zurück,
+     wenn das Feld frei ist, sonst 0
+*******************************************************/
+static int SnakeOccupiesTile(const snake_t* snake, int x, int y)
+{
+    for (int i = 0; i < snake->length; i++)
+    {
+        if (snake->seg[i].rast.pos.x == x && snake->seg[i].rast.pos.y == y)
+            return 1;
+    }
+
+    return 0;
+}
+
 
 /******************************************************
     Funktion Food für Schlange generieren
     zufallszahl im feld und nicht auf der Schlange
 *******************************************************/
-void GenFood(food_t *food)
-{ 
-    int food_x, food_y;
-    int collesion=0;
-    int i;
- 
-    do
+int GenFood(food_t* food, snake_t* snake, field_t* field)
+{
+    int free_tiles = 0;
+    int selected_tile;
+
+    if (food == NULL || snake == NULL || field == NULL || field->tiles == NULL)
+        return 0;
+
+    for (int y = 0; y < field->size.y; y++)
     {
-        // Zufaellige X-Position:
-        food_x = (rand() % (FIELD_WIDTH-1))+3;
+        for (int x = 0; x < field->size.x; x++)
+        {
+            field_segment_t* tile = Field_GetTile(field, x, y);
 
-        // Zufaellige Y-Position:
-        food_y = (rand() % (FIELD_HEIGHT-1)) + 9;
+            if (tile->type == TILE_EMPTY && !SnakeOccupiesTile(snake, x, y))
+                free_tiles++;
+        }
+    }
 
-        collesion = 0;
+    if (free_tiles == 0)
+        return 0;
 
-        for (i = 0; i <= Jsnake.length - 1; i++)
-            if (food_x == Jsnake.seg[i].rast.pos.x && food_y == Jsnake.seg[i].rast.pos.y)
-                collesion = 1;
+    selected_tile = rand() % free_tiles;
+    
+    for (int y = 0; y < field->size.y; y++)
+    {
+        for (int x = 0; x < field->size.x; x++)
+        {
+            field_segment_t* tile = Field_GetTile(field, x, y);
 
-    } while (collesion == 1);
+            if (tile->type == TILE_EMPTY && !SnakeOccupiesTile(snake, x, y))
+            {
+                if (selected_tile == 0)
+                {
+                    food->rast.pos.x = x;
+                    food->rast.pos.y = y;
+                    food->rast.draw = 1;
+                    return 1;
+                }
 
-    food->rast.draw = 1;
-    food->rast.pos.x = food_x;
-    food->rast.pos.y = food_y;
+                selected_tile--;
+            }
+        }
+    }
 
-    return;
+    return 0;
 }

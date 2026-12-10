@@ -4,6 +4,7 @@
 
 int Field_Create(field_t* field, coordinates_t size)
 {
+    field_segment_t* tiles;
     size_t tile_count;
 
     if (field == NULL || size.x <= 0 || size.y <= 0)
@@ -14,15 +15,15 @@ int Field_Create(field_t* field, coordinates_t size)
 
     tile_count = (size_t)size.x * (size_t)size.y;
 
-    field->tiles = (field_segment_t*)calloc(tile_count, sizeof(field_segment_t));
-    if (field->tiles == NULL)
+    tiles = (field_segment_t*)calloc(tile_count, sizeof(field_segment_t));
+    if (tiles == NULL)
         return 0;
 
     for (int y = 0; y < size.y; y++)
     {
         for (int x = 0; x < size.x; x++)
         {
-            field_segment_t* tile = &field->tiles[y * size.x + x];
+            field_segment_t* tile = &tiles[y * size.x + x];
             
             if (x == 0 || y == 0 || x == size.x - 1 || y == size.y - 1)
             {
@@ -44,7 +45,9 @@ int Field_Create(field_t* field, coordinates_t size)
             tile->rast.draw = 1;
         }
     }
-    
+
+    free(field->tiles);
+    field->tiles = tiles;
     field->size = size;
     return 1;
 }

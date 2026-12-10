@@ -138,6 +138,7 @@ extern int Rand_Links;
 extern int Rand_Oben;
 
 extern rast_t standardfield;
+extern field_t gamefield;
 extern snake_t Jsnake;
 extern food_t apple;
 extern color_t controlColor;

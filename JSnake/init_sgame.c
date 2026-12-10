@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       init_sgame.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -15,6 +15,7 @@
 #include "function_snake.h"
 #include "jfile.h"
 #include "draw_jprogramm.h"
+#include "field.h"
 
 
 
@@ -27,12 +28,19 @@ void InitGame()
     score = 0;
 
     InitField(&standardfield);
+    if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }))
+    {
+        fprintf(stderr, "\nSpielfeld konnte nicht angelegt werden.\n");
+        gamestate = exitgame;
+        return;
+    }
     InitGameButtons();
     InitSnake(&Jsnake, (coordinates_t) { 0, 0 }, controlColor, 2);
     InitFood(&apple);
     LoadHighscore();
     srand(time(NULL));
-    GenFood(&apple);
+    if (!GenFood(&apple, &Jsnake, &gamefield))
+        gamestate = gameover;
     DrawStaticGame();
     DrawGame();
 
@@ -46,7 +54,7 @@ void InitGame()
 *******************************************************/
 void InitField(rast_t* spielfeld)
 {
-    //Ausrichtung mit Strichstärke berücksichtigen (Strichstärke = Rast)
+    //Ausrichtung mit Strichstï¿½rke berï¿½cksichtigen (Strichstï¿½rke = Rast)
     spielfeld->pos.x = Rand_Links + (RAST / 2);
     spielfeld->pos.y = Rand_Oben + (RAST / 2)-1;
     spielfeld->offset.x = (RAST / 2);
@@ -80,8 +88,8 @@ void InitFood(food_t* f)
 
 
 /******************************************************
-   Schlange initialisieren Übergabe als Pointer
-   Funktion soll später mehrere Objekte initialisieren
+   Schlange initialisieren ï¿½bergabe als Pointer
+   Funktion soll spï¿½ter mehrere Objekte initialisieren
 *******************************************************/
 void InitSnake(snake_t* snake, coordinates_t dir, color_t farbe, int length)
 {
@@ -96,8 +104,10 @@ void InitSnake(snake_t* snake, coordinates_t dir, color_t farbe, int length)
     for (i = 0; i < length; i++)
     {
         snake->seg[i].rast.size = RASTSIZE;
-        snake->seg[i].rast.pos.x = ((FIELD_WIDTH / 2) + Rand_Links / RAST) - (dir.x * i);
-        snake->seg[i].rast.pos.y = ((FIELD_HEIGHT / 2) + Rand_Oben / RAST) - (dir.y * i);
+        snake->seg[i].rast.pos.x = gamefield.size.x / 2 - dir.x * i;
+        snake->seg[i].rast.pos.y = gamefield.size.y / 2 - dir.y * i;
+        //snake->seg[i].rast.pos.x = ((FIELD_WIDTH / 2) + Rand_Links / RAST) - (dir.x * i);
+        //snake->seg[i].rast.pos.y = ((FIELD_HEIGHT / 2) + Rand_Oben / RAST) - (dir.y * i);
         snake->seg[i].rast.offset.x = 0;
         snake->seg[i].rast.offset.y = 0;
         snake->seg[i].dir = snake->dir;

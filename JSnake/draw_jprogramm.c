@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       draw_jprogramm.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -12,6 +12,26 @@
 #include <stdlib.h>
 #include "simple_draw.h"
 #include "draw_jprogramm.h"
+
+static void DrawField(const field_t* field)
+{
+    if (field == NULL || field->tiles == NULL)
+        return;
+
+    for (int y = 0; y < field->size.y; y++)
+    {
+        for (int x = 0; x < field->size.x; x++)
+        {
+            field_segment_t* tile = &field->tiles[y * field->size.x + x];
+
+            if (tile->type != TILE_EMPTY)
+            {
+                rast_t tile_rast = tile->rast;
+                DrawRectFillRast(tile_rast, 2);
+            }
+        }
+    }
+}
 
 
 
@@ -50,7 +70,7 @@ void DrawGame()
 
     if (standardfield.draw == 1)
     {
-        DrawRect(standardfield.size, standardfield.pos.x, standardfield.pos.y, standardfield.color, RAST);
+        DrawField(&gamefield);
         standardfield.draw = 0;
     }
     
@@ -66,8 +86,8 @@ void DrawGame()
 
 
 /******************************************************
-  Zeichnet ein gefülltes Quadrat auf Rasterposition 
-  Strichstärke (w) --> beeinflusst die Zeichengeschwindigkeit
+  Zeichnet ein gefï¿½lltes Quadrat auf Rasterposition 
+  Strichstï¿½rke (w) --> beeinflusst die Zeichengeschwindigkeit
 *******************************************************/
 void DrawRectFillRast(rast_t rast, int w)
 {
@@ -102,8 +122,8 @@ void DrawRectRast(rast_t rast, int w)
 
 
 /******************************************************
-  Zeichnet ein gefülltes Quadrat auf Position (x,y) in
-  der groeße (size), (farbe) und Strichstärke (w)
+  Zeichnet ein gefï¿½lltes Quadrat auf Position (x,y) in
+  der groeï¿½e (size), (farbe) und Strichstï¿½rke (w)
 *******************************************************/
 void DrawRectFill(coordinates_t size, int x, int y, color_t farbe, int w)
 {
@@ -124,8 +144,8 @@ void DrawRectFill(coordinates_t size, int x, int y, color_t farbe, int w)
 
 
 /******************************************************
-  Zeichnet ein Quadrat auf position (x,y) in der größe 
-  (size), (farbe) und Strichstärke (w)
+  Zeichnet ein Quadrat auf position (x,y) in der grï¿½ï¿½e 
+  (size), (farbe) und Strichstï¿½rke (w)
 *******************************************************/
 void DrawRect(coordinates_t size, int x, int y, color_t farbe, int w)
 { 
@@ -178,7 +198,7 @@ coordinates_t RastToPix(coordinates_t pos)
 
 /******************************************************
   Hilfsfunktion Textausrichtung 
-  (Linksbündig, mittig, Rechtsbuendig)
+  (Linksbï¿½ndig, mittig, Rechtsbuendig)
 *******************************************************/
 void PlaceTextDynamic(int x, int y, char* text, richtung_t modus)
 {

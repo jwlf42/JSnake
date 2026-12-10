@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       mainSnake.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -12,6 +12,7 @@
 #include <windows.h>
 #include "jprogramm.h"
 #include "jfile.h"
+#include "field.h"
 
 
 
@@ -42,10 +43,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 			GameoverLoop();
 			break;
 		default:
-			fprintf(stderr, "\nFehler: Kein gültiger Programmstatus: %d", gamestate);
+			fprintf(stderr, "\nFehler: Kein gï¿½ltiger Programmstatus: %d", gamestate);
 			gamestate = menue;
 		}
 	}
+	Field_Destroy(&gamefield);
 	fprintf(stderr, "\nProgramm beendet\n");
 	return 0;
 }

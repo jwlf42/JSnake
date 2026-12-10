@@ -119,6 +119,8 @@ void GameReadyLoop()
 	}
 
 	InitGame();
+	if (gamestate != ready)
+		return;
 
 	while(CheckDDE(&gamestate)==0)
 	{
@@ -129,7 +131,7 @@ void GameReadyLoop()
 		if (input.x != 0 || input.y != 0)
 		{
 			gamestate = running;
-			ClearGraphic();
+			//ClearGraphic();
 			InitSnake(&Jsnake, input, controlColor, 3);
 			break;
 		}
@@ -152,12 +154,11 @@ void GameReadyLoop()
 *******************************************************/
 void GameLoop()
 {	
-	DrawStaticGame();
-	DrawGame();
-
+	//DrawStaticGame();
+	//DrawGame();
 	while(CheckDDE(&gamestate)==0)
 	{
-		UpdateLogic(&Jsnake);
+		UpdateLogic(&Jsnake, &gamefield);
 		if (gamestate != running)
 			break;
 		UpdateAnimation(&Jsnake);
@@ -251,7 +252,8 @@ void GameoverLoop()
 	}
 
 	SaveScore();
-	PlaceText(((FIELD_WIDTH / 2) * RAST)+Rand_Links, ((FIELD_HEIGHT / 2) * RAST)+Rand_Oben, "GAME OVER");
+	PlaceText((gamefield.size.x / 2) * RAST, (gamefield.size.y / 2) * RAST, "GAME OVER");
+	//PlaceText(((FIELD_WIDTH / 2) * RAST)+Rand_Links, ((FIELD_HEIGHT / 2) * RAST)+Rand_Oben, "GAME OVER");
 
 	while(CheckDDE(&gamestate)==0)
 	{

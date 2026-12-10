@@ -1,9 +1,9 @@
 /*
   Projektname:                 JSnake
   externe Schnittstelle:       Grafikausgabe mit Hilfe von "Simple Draw"
-  Simple Draw:                 erstellt von Prof. Dr. Martin Gräfe
+  Simple Draw:                 erstellt von Prof. Dr. Martin Grï¿½fe
   Datei:                       jconfig.c
-  Autor:                       Joel Wölfel
+  Autor:                       Joel Wï¿½lfel
 */
 
 #include "jconfig.h"
@@ -19,6 +19,7 @@ int Rand_Oben;
 
 snake_t Jsnake;
 rast_t standardfield;
+field_t gamefield;
 food_t apple;
 color_t controlColor;
 int score = 0;
