@@ -50,14 +50,14 @@ void DrawGame()
     if (score != last_score)
     {
         sprintf(sbuffer, "Score: %d", score);
-        PlaceTextDynamic((standardfield.size.x + 100), standardfield.pos.y, sbuffer, richtung_L);
+        PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, (gamefield.drawOrigin.y)*RAST, sbuffer, richtung_L);
         last_score = score;
     }
 
     if (highscore != last_highscore)
     {
         sprintf(sbuffer, "Highscore %d", highscore);
-        PlaceTextDynamic(standardfield.size.x+100, standardfield.pos.y + 24, sbuffer, richtung_L);
+        PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, (gamefield.drawOrigin.y+1)*RAST, sbuffer, richtung_L);
         last_highscore = highscore;
     }
 
@@ -167,8 +167,8 @@ void DrawRect(coordinates_t size, int x, int y, color_t farbe, int w)
 *******************************************************/
 void DrawStaticGame()
 {
-    PlaceTextDynamic((gamefield.size.x/2)*RAST, (gamefield.tiles[0].rast.pos.y-2*RAST)*RAST, "JSnake", richtung_M);
-    PlaceTextDynamic(gamefield.size.x*gamefield.tiles[0].rast.size.x + 100, (gamefield.size.y / 2) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
+    PlaceTextDynamic(((gamefield.size.x/2)+gamefield.drawOrigin.x)*RAST, (gamefield.drawOrigin.y - 2) * RAST, "JSnake", richtung_L);
+    PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, ((gamefield.size.y / 2)+2) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
 
     //standardfield.draw = 1;
     //gamefield.tiles->rast.draw= 1;

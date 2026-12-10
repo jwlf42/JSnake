@@ -252,8 +252,7 @@ void GameoverLoop()
 	}
 
 	SaveScore();
-	PlaceText((gamefield.size.x / 2) * RAST, (gamefield.size.y / 2) * RAST, "GAME OVER");
-	//PlaceText(((FIELD_WIDTH / 2) * RAST)+Rand_Links, ((FIELD_HEIGHT / 2) * RAST)+Rand_Oben, "GAME OVER");
+	PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x / 2) * RAST, (gamefield.drawOrigin.y + gamefield.size.y / 2) * RAST, "GAME OVER", richtung_L);
 
 	while(CheckDDE(&gamestate)==0)
 	{

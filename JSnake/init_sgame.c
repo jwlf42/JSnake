@@ -28,7 +28,7 @@ void InitGame()
     score = 0;
 
     InitField(&standardfield);
-    if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }, (coordinates_t) { 6, 8 }))
+    if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }, (coordinates_t) { 2, 8 }))
     {
         fprintf(stderr, "\nSpielfeld konnte nicht angelegt werden.\n");
         gamestate = exitgame;
