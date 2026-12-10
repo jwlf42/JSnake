@@ -46,9 +46,16 @@ void UpdateAnimation(snake_t *snake)
 void UpdateLogic(snake_t* snake, field_t* field)
 {
     int i;
+    field_segment_t* tile;
 
     if (snake->progress >= RAST)
     {
+        tile = Field_GetTile(field, snake->seg[snake->length - 1].rast.pos.x, snake->seg[snake->length - 1].rast.pos.y);
+        if (tile != NULL)
+        {
+            tile->type = TILE_EMPTY;
+        }
+
         for (i = snake->length - 1; i > 0; i--)
         {
             snake->seg[i] = snake->seg[i - 1];
@@ -58,54 +65,40 @@ void UpdateLogic(snake_t* snake, field_t* field)
         snake->seg[0].rast.pos = snake->target.pos;
         snake->progress = 0;
     }
+
     SetTurn(snake, InputControl());
 
-    if (snake->seg[0].rast.pos.x == snake->target.pos.x &&
-        snake->seg[0].rast.pos.y == snake->target.pos.y)
+    if (snake->seg[0].rast.pos.x == snake->target.pos.x && snake->seg[0].rast.pos.y == snake->target.pos.y)
     {
         snake->seg[0].dir = snake->dir;
 
         snake->target.pos.x = snake->seg[0].rast.pos.x + snake->dir.x;
         snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
 
-        field_segment_t* tile = Field_GetTile(field, snake->target.pos.x, snake->target.pos.y);
-        
-        if (tile == NULL || tile->type != TILE_EMPTY)
+        tile = Field_GetTile(field, snake->target.pos.x, snake->target.pos.y);
+
+        switch (tile->type)
         {
+        case TILE_EMPTY:
+        tile->type = TILE_SNAKE;
+            break;
+        case TILE_WALL:
             gamestate = gameover;
-        }
-
-        //if (snake->target.pos.x <= 2 || snake->target.pos.x >= FIELD_WIDTH + 2 || snake->target.pos.y <= 8 || snake->target.pos.y >= FIELD_HEIGHT + 8)
-        //{
-        //    gamestate = gameover;
-        //}
-
-        for (i = 1; i <= snake->length - 1; i++)
-        {
-            if (snake->target.pos.x == snake->seg[i].rast.pos.x && snake->target.pos.y == snake->seg[i].rast.pos.y)
-            {
-                gamestate = gameover;
-            }
-        }
-
-        if (snake->seg[0].rast.pos.x == apple.rast.pos.x && snake->seg[0].rast.pos.y == apple.rast.pos.y)
-        {
-            snake->length += apple.value;
-
-            for (i = 1; i <= apple.value; i++)
-            {
-                snake->seg[snake->length - i] = snake->seg[snake->length - apple.value - 1];
-            }
-
-            if (!GenFood(&apple, snake, field))
-                gamestate = gameover;
-            score += apple.value;
-
-            if (score > highscore)
-                highscore = score;
+            break;
+        case TILE_BLOCK:
+            gamestate = gameover;
+            break;
+        case TILE_SNAKE:
+            gamestate = gameover;
+            break;
+        case TILE_FOOD:
+            tile->type = TILE_SNAKE;
+            EeatFood(snake, &apple, field);
+            break;
+        default:
+            break;
         }
     }
-
     return;
 }
 
@@ -143,6 +136,26 @@ coordinates_t InputControl()
     }
 
     return current;
+}
+
+void EeatFood(snake_t* snake, food_t* food, field_t* field)
+{
+    snake->length += food->value;
+    
+    for (int i = 1; i <= food->value; i++)
+    {
+        snake->seg[snake->length - i] = snake->seg[snake->length - food->value - 1];
+    }
+    
+    if (!GenFood(food, snake, field))
+     gamestate = gameover;
+     
+     score += food->value;
+     
+     if (score > highscore)
+     {
+         highscore = score;
+     }
 }
 
 void SetTurn(snake_t* snake, coordinates_t requestedDirection)
@@ -202,7 +215,7 @@ int GenFood(food_t* food, snake_t* snake, field_t* field)
         return 0;
 
     selected_tile = rand() % free_tiles;
-    
+
     for (int y = 0; y < field->size.y; y++)
     {
         for (int x = 0; x < field->size.x; x++)
@@ -216,6 +229,8 @@ int GenFood(food_t* food, snake_t* snake, field_t* field)
                     food->rast.pos.x = x;
                     food->rast.pos.y = y;
                     food->rast.draw = 1;
+                    tile->type = TILE_FOOD;
+                    tile->rast.draw = 0;
                     return 1;
                 }
 

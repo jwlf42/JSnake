@@ -2,7 +2,7 @@
 
 #include "field.h"
 
-int Field_Create(field_t* field, coordinates_t size)
+int Field_Create(field_t* field, coordinates_t size, coordinates_t pos)
 {
     field_segment_t* tiles;
     size_t tile_count;
@@ -36,8 +36,8 @@ int Field_Create(field_t* field, coordinates_t size)
                 tile->rast.color = COLOR_WHITE;
             }
 
-            tile->rast.pos.x = x;
-            tile->rast.pos.y = y;
+            tile->rast.pos.x = pos.x + x;
+            tile->rast.pos.y = pos.y + y;
             tile->rast.size.x = RAST;
             tile->rast.size.y = RAST;
             tile->rast.offset.x = 0;

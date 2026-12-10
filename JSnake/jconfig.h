@@ -48,7 +48,9 @@ typedef enum Ausrichtung
 typedef enum Kacheltyp{
     TILE_EMPTY,
     TILE_WALL,
-    TILE_BLOCK
+    TILE_BLOCK,
+	TILE_FOOD,
+	TILE_SNAKE
 } tile_type_t;
 
 

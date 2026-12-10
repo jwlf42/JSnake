@@ -26,8 +26,11 @@ static void DrawField(const field_t* field)
 
             if (tile->type != TILE_EMPTY)
             {
-                rast_t tile_rast = tile->rast;
-                DrawRectFillRast(tile_rast, 2);
+                if (tile->rast.draw == 0)
+                    continue;
+
+                tile->rast.draw = 0;   
+                DrawRectFillRast(tile->rast, 2);
             }
         }
     }
@@ -68,11 +71,8 @@ void DrawGame()
         apple.rast.draw = 0;
     }
 
-    if (standardfield.draw == 1)
-    {
-        DrawField(&gamefield);
-        standardfield.draw = 0;
-    }
+
+    DrawField(&gamefield);
     
     //Schlangenblock uebermalen
     DrawRectFillRast(Jsnake.seg[Jsnake.length-1].rast, 2);
@@ -167,10 +167,11 @@ void DrawRect(coordinates_t size, int x, int y, color_t farbe, int w)
 *******************************************************/
 void DrawStaticGame()
 {
-    PlaceTextDynamic(60, 100, "JSnake", richtung_M);
-    PlaceTextDynamic(standardfield.size.x + 100, standardfield.pos.y + 150, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
+    PlaceTextDynamic((gamefield.size.x/2)*RAST, (gamefield.tiles[0].rast.pos.y-2*RAST)*RAST, "JSnake", richtung_M);
+    PlaceTextDynamic(gamefield.size.x*gamefield.tiles[0].rast.size.x + 100, (gamefield.size.y / 2) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
 
-    standardfield.draw = 1;
+    //standardfield.draw = 1;
+    //gamefield.tiles->rast.draw= 1;
     apple.rast.draw = 1;
     last_highscore = -1;
     last_score = -1;

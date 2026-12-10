@@ -28,7 +28,7 @@ void InitGame()
     score = 0;
 
     InitField(&standardfield);
-    if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }))
+    if (!Field_Create(&gamefield, (coordinates_t) { FIELD_WIDTH, FIELD_HEIGHT }, (coordinates_t) { 0, 0 }))
     {
         fprintf(stderr, "\nSpielfeld konnte nicht angelegt werden.\n");
         gamestate = exitgame;
@@ -103,11 +103,16 @@ void InitSnake(snake_t* snake, coordinates_t dir, color_t farbe, int length)
 
     for (i = 0; i < length; i++)
     {
+        field_segment_t* tile;
+
         snake->seg[i].rast.size = RASTSIZE;
         snake->seg[i].rast.pos.x = gamefield.size.x / 2 - dir.x * i;
         snake->seg[i].rast.pos.y = gamefield.size.y / 2 - dir.y * i;
-        //snake->seg[i].rast.pos.x = ((FIELD_WIDTH / 2) + Rand_Links / RAST) - (dir.x * i);
-        //snake->seg[i].rast.pos.y = ((FIELD_HEIGHT / 2) + Rand_Oben / RAST) - (dir.y * i);
+
+        tile = Field_GetTile(&gamefield, snake->seg[i].rast.pos.x, snake->seg[i].rast.pos.y);
+        if (tile != NULL)
+            tile->type = TILE_SNAKE;
+
         snake->seg[i].rast.offset.x = 0;
         snake->seg[i].rast.offset.y = 0;
         snake->seg[i].dir = snake->dir;

@@ -4,7 +4,7 @@
 #include "jconfig.h"
 
 /* Pass a zero-initialized field on first use. */
-int Field_Create(field_t* field, coordinates_t size);
+int Field_Create(field_t* field, coordinates_t size, coordinates_t pos);
 
 field_segment_t* Field_GetTile(field_t* field, int x, int y);
 

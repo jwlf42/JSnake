@@ -8,6 +8,8 @@ coordinates_t InputControl(void);
 
 void SetTurn(snake_t* snake, coordinates_t requestedDirection);
 
+void EeatFood(snake_t* snake, food_t* food, field_t* field);
+
 void UpdateAnimation(snake_t* snake);
 
 void UpdateLogic(snake_t* snake, field_t* field);
