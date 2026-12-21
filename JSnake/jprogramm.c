@@ -129,7 +129,7 @@ void GameReadyLoop()
 		{
 			gamestate = running;
 			//ClearGraphic();
-			InitSnake(((void*)0), &gamefield, input, controlColor, 3);
+			InitSnake(&Jsnake, &gamefield, input, controlColor, 3);
 			break;
 		}
 

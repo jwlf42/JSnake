@@ -34,19 +34,7 @@ void UpdateAnimation(snake_t *snake, field_t *field)
     snake->seg[snake->length - 1].rast.size.y = RAST - abs(snake->seg[snake->length - 1].dir.y) * (RAST - snake->progress);
 
     snake->seg[snake->length - 1].rast.offset.x = (snake->seg[snake->length - 1].dir.x < 0) * (RAST - snake->progress);
-    snake->seg[snake->length - 1].rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress);
-
-    tile = Field_GetTile(field, snake->seg[snake->length - 1].rast.pos.x, snake->seg[snake->length - 1].rast.pos.y);
-    if (tile != NULL)
-    {
-        tile->rast.draw = 1;
-    }   
-
-    tile = Field_GetTile(field, snake->seg[0].rast.pos.x, snake->seg[0].rast.pos.y);
-    if (tile != NULL)   
-    {
-        tile->rast.draw = 1;
-    }
+    snake->seg[snake->length - 1].rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress); 
 
     return;
   }
