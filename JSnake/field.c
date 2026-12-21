@@ -2,8 +2,9 @@
 
 #include "field.h"
 
-int Field_Create(field_t* field, coordinates_t size, coordinates_t pos)
+int Field_Create(field_t* field, coordinates_t size)
 {
+    coordinates_t windowmid = { clientcenter.x, clientcenter.y };
     field_segment_t* tiles;
     size_t tile_count;
 
@@ -36,8 +37,8 @@ int Field_Create(field_t* field, coordinates_t size, coordinates_t pos)
                 tile->rast.color = COLOR_WHITE;
             }
 
-            tile->rast.pos.x = pos.x + x;
-            tile->rast.pos.y = pos.y + y;
+            tile->rast.pos.x = (windowmid.x/RAST) - (size.x / 2) + x;
+            tile->rast.pos.y = (windowmid.y/RAST) - (size.y / 2) + y;
             tile->rast.size.x = RAST;
             tile->rast.size.y = RAST;
             tile->rast.offset.x = 0;
@@ -49,7 +50,7 @@ int Field_Create(field_t* field, coordinates_t size, coordinates_t pos)
     free(field->tiles);
     field->tiles = tiles;
     field->size = size;
-    field->drawOrigin = pos;
+    field->drawOrigin = field->tiles[0].rast.pos;
 
     return 1;
 }

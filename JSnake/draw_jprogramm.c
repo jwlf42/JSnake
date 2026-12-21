@@ -24,14 +24,13 @@ static void DrawField(const field_t* field)
         {
             field_segment_t* tile = &field->tiles[y * field->size.x + x];
 
-            if (tile->type != TILE_EMPTY)
-            {
-                if (tile->rast.draw == 0)
-                    continue;
-
-                tile->rast.draw = 0;   
-                DrawRectFillRast(tile->rast, 2);
-            }
+            if (tile->rast.draw == 0)
+                continue;
+            
+            DrawRectFillRast(tile->rast, 1);
+            tile->rast.draw = 0;   
+              
+            
         }
     }
 }
@@ -75,10 +74,10 @@ void DrawGame()
     DrawField(&gamefield);
     
     //Schlangenblock uebermalen
-    DrawRectFillRast(Jsnake.seg[Jsnake.length-1].rast, 2);
+    DrawRectFillRast(Jsnake.seg[Jsnake.length-1].rast, 1);
 
     //Schlangenkopf malen
-    DrawRectFillRast(Jsnake.seg[0].rast, 2);
+    DrawRectFillRast(Jsnake.seg[0].rast, 1);
   
     return;
 }

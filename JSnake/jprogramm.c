@@ -67,7 +67,7 @@ void MenueLoop()
 		MenueButtons[i]->needsredraw = 1;
 	}
 
-	PlaceTextDynamic(60, 150, "JSNAKE", richtung_M);
+	PlaceTextDynamic(60, 150, "Hauptmenue", richtung_M);
 
 	while(CheckDDE(&gamestate)==0)
 	{
@@ -129,7 +129,7 @@ void GameReadyLoop()
 		{
 			gamestate = running;
 			//ClearGraphic();
-			InitSnake(&Jsnake, input, controlColor, 3);
+			InitSnake(((void*)0), &gamefield, input, controlColor, 3);
 			break;
 		}
 

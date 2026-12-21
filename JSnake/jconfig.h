@@ -16,12 +16,12 @@
 
 #define B_THICK 12
 
-#define RAST 24
+#define RAST 27
 #define RASTSIZE JCOORD(RAST,RAST)
-#define FIELD_WIDTH 34
+#define FIELD_WIDTH 20
 #define FIELD_HEIGHT 20
 
-#define SPEED 6
+#define SPEED 9
 #define MAX_SEG 690
 
 

@@ -21,8 +21,10 @@
   Animationsupadate, Berechnung offset
 
 *******************************************************/
-void UpdateAnimation(snake_t *snake)
+void UpdateAnimation(snake_t *snake, field_t *field)
 {
+    field_segment_t* tile;
+
     snake->progress += SPEED;
 
     snake->seg[0].rast.offset.x = (snake->seg[0].dir.x) * snake->progress;
@@ -33,6 +35,18 @@ void UpdateAnimation(snake_t *snake)
 
     snake->seg[snake->length - 1].rast.offset.x = (snake->seg[snake->length - 1].dir.x < 0) * (RAST - snake->progress);
     snake->seg[snake->length - 1].rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress);
+
+    tile = Field_GetTile(field, snake->seg[snake->length - 1].rast.pos.x, snake->seg[snake->length - 1].rast.pos.y);
+    if (tile != NULL)
+    {
+        tile->rast.draw = 1;
+    }   
+
+    tile = Field_GetTile(field, snake->seg[0].rast.pos.x, snake->seg[0].rast.pos.y);
+    if (tile != NULL)   
+    {
+        tile->rast.draw = 1;
+    }
 
     return;
   }
@@ -58,6 +72,7 @@ void UpdateLogic(snake_t* snake, field_t* field)
 
         for (i = snake->length - 1; i > 0; i--)
         {
+            tile = Field_GetTile(field, snake->seg[i - 1].rast.pos.x, snake->seg[i - 1].rast.pos.y);
             snake->seg[i] = snake->seg[i - 1];
         }
 

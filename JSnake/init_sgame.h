@@ -7,6 +7,6 @@ void InitGame();
 
 void InitFood(food_t* f);
 
-void InitSnake(snake_t* snake, coordinates_t dir, color_t farbe, int length);
+void InitSnake(snake_t* snake, field_t* field, coordinates_t dir, color_t farbe, int length);
 
 #endif
