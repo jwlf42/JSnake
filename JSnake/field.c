@@ -57,24 +57,17 @@ int Field_Create(field_t* field, coordinates_t size)
 
 field_segment_t* Field_GetTile(field_t* field, int x, int y)
 {
-    int localX;
-    int localY;
-
     if (field == NULL || field->tiles == NULL)
     {
         return NULL;
     }
 
-    localX = x - field->drawOrigin.x;
-    localY = y - field->drawOrigin.y;
-
-    if (localX < 0 || localY < 0 ||
-        localX >= field->size.x || localY >= field->size.y)
+    if (x < 0 || y < 0 || x >= field->size.x || y >= field->size.y)
     {
         return NULL;
     }
 
-    return &field->tiles[localY * field->size.x + localX];
+    return &field->tiles[y * field->size.x + x];
 }
 
 void Field_Destroy(field_t* field)

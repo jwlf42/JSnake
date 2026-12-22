@@ -34,11 +34,11 @@ void InitGame()
         return;
     }
     InitGameButtons();
-    InitSnake(&Jsnake, &gamefield, (coordinates_t) { 0, 0 }, controlColor, 2);
+    InitSnake(&Jsnake, &gamefield, (coordinates_t) { 0, 0 }, controlColor, 3);
     InitFood(&apple);
     LoadHighscore();
     srand(time(NULL));
-    if (!GenFood(&apple, &Jsnake, &gamefield))
+    if (!GenFood(&apple, &gamefield))
         gamestate = gameover;
     DrawStaticGame();
     DrawGame();
@@ -54,8 +54,9 @@ void InitGame()
 *******************************************************/
 void InitFood(food_t* f)
 {
+    f->pos.x = 0;
+    f->pos.y = 0;
     f->value = 1;
-    f->rast.draw = 0;
     f->rast.size.x = RAST - 8;
     f->rast.size.y = RAST - 8;
     f->rast.offset.x = 4;
@@ -75,8 +76,22 @@ void InitSnake(snake_t* snake, field_t* field, coordinates_t dir, color_t farbe,
 {
     int i;
 
-    if (length < 1)
+    if (snake == NULL || field == NULL || field->tiles == NULL ||
+        length < 1 || length > MAX_SEG)
         return;
+
+    for (i = 0; i < snake->length; i++)
+    {
+        field_segment_t* old_tile = Field_GetTile(field, snake->seg[i].pos.x, snake->seg[i].pos.y);
+        if (old_tile != NULL && old_tile->type == TILE_SNAKE)
+        {
+            old_tile->type = TILE_EMPTY;
+            old_tile->rast.color = COLOR_WHITE;
+            old_tile->rast.size = RASTSIZE;
+            old_tile->rast.offset = JCOORD(0, 0);
+            old_tile->rast.draw = 1;
+        }
+    }
 
     snake->length = length;
     snake->dir = dir;
@@ -85,25 +100,26 @@ void InitSnake(snake_t* snake, field_t* field, coordinates_t dir, color_t farbe,
     {
         field_segment_t* tile;
 
-        snake->seg[i].rast.size = RASTSIZE;
-        snake->seg[i].rast.pos.x = field->drawOrigin.x + (field->size.x / 2) - dir.x * i;
-        snake->seg[i].rast.pos.y = field->drawOrigin.y + (field->size.y / 2) - dir.y * i;
+        snake->seg[i].pos.x = (field->size.x / 2) - dir.x * i;
+        snake->seg[i].pos.y = (field->size.y / 2) - dir.y * i;
 
-        tile = Field_GetTile(field, snake->seg[i].rast.pos.x, snake->seg[i].rast.pos.y);
+        tile = Field_GetTile(field, snake->seg[i].pos.x, snake->seg[i].pos.y);
         if (tile != NULL)
+        {
             tile->type = TILE_SNAKE;
+            tile->rast.color = farbe;
+            tile->rast.size = RASTSIZE;
+            tile->rast.offset = JCOORD(0, 0);
+            tile->rast.draw = 1;
+        }
 
-        snake->seg[i].rast.offset.x = 0;
-        snake->seg[i].rast.offset.y = 0;
         snake->seg[i].dir = snake->dir;
-        snake->seg[i].rast.color = farbe;
-        snake->seg[i].rast.draw = 1;
     }
 
-    snake->seg[length - 1].rast.color = COLOR_WHITE;
     snake->progress = 0;
-    snake->target.pos.x = snake->seg[0].rast.pos.x + snake->dir.x;
-    snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
+    snake->target.x = snake->seg[0].pos.x + snake->dir.x;
+    snake->target.y = snake->seg[0].pos.y + snake->dir.y;
+
 
     return;
 }

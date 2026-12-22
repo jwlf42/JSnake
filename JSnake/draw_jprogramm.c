@@ -13,7 +13,7 @@
 #include "simple_draw.h"
 #include "draw_jprogramm.h"
 
-static void DrawField(const field_t* field)
+static void DrawField(field_t* field)
 {
     if (field == NULL || field->tiles == NULL)
         return;
@@ -28,9 +28,7 @@ static void DrawField(const field_t* field)
                 continue;
             
             DrawRectFillRast(tile->rast, 1);
-            tile->rast.draw = 0;   
-              
-            
+            tile->rast.draw = 0;
         }
     }
 }
@@ -44,7 +42,6 @@ static void DrawField(const field_t* field)
 void DrawGame()
 {
     char sbuffer[20];
-    coordinates_t pix;
 
     if (score != last_score)
     {
@@ -60,25 +57,7 @@ void DrawGame()
         last_highscore = highscore;
     }
 
-    if (apple.rast.draw == 1)
-    {
-        pix = RastToPix(apple.rast.pos);
-        DrawRectFillRast(apple.rast, 2);
-        SetPen(101, 67, 33, 5);
-        DrawLine(pix.x + 12, pix.y + 8, pix.x + 12, pix.y + 2);
-
-        apple.rast.draw = 0;
-    }
-
-
     DrawField(&gamefield);
-    
-    //Schlangenblock uebermalen
-    DrawRectFillRast(Jsnake.seg[Jsnake.length-1].rast, 1);
-
-    //Schlangenkopf malen
-    DrawRectFillRast(Jsnake.seg[0].rast, 1);
-  
     return;
 }
 
@@ -169,7 +148,6 @@ void DrawStaticGame()
     PlaceTextDynamic(((gamefield.size.x/2)+gamefield.drawOrigin.x)*RAST, (gamefield.drawOrigin.y - 2) * RAST, "JSnake", richtung_L);
     PlaceTextDynamic((gamefield.drawOrigin.x + gamefield.size.x+2)*RAST, (gamefield.drawOrigin.y + 3) * RAST, "Spielen mit den Tasten \"W, A ,S, D\"", richtung_L);
 
-    apple.rast.draw = 1;
     last_highscore = -1;
     last_score = -1;
 

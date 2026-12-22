@@ -18,8 +18,8 @@
 
 #define RAST 27
 #define RASTSIZE JCOORD(RAST,RAST)
-#define FIELD_WIDTH 20
-#define FIELD_HEIGHT 20
+#define FIELD_WIDTH 21
+#define FIELD_HEIGHT 21
 
 #define SPEED 9
 #define MAX_SEG 690
@@ -79,6 +79,7 @@ typedef struct Feld
 
 typedef struct Essen
 {
+	coordinates_t pos;
 	rast_t rast;
 	int value;
 }food_t;
@@ -86,7 +87,7 @@ typedef struct Essen
 
 typedef struct Schlangensegment
 {
-	rast_t rast;
+	coordinates_t pos;
 	coordinates_t dir;
 }snakeseg_t;
 
@@ -94,7 +95,7 @@ typedef struct Schlangensegment
 typedef struct Schlange
 {
 	snakeseg_t seg[MAX_SEG];
-	rast_t target;
+	coordinates_t target;
 	coordinates_t dir;
 	int length;
 	int progress;
@@ -110,7 +111,7 @@ typedef struct Spielfeldsegment{
 typedef struct Spielfeld{
 	field_segment_t *tiles;
 	coordinates_t size; /* x = columns, y = rows */
-	coordinates_t drawOrigin; // Bildschirmursprung in Rasterzellen
+	coordinates_t drawOrigin; /* Bildschirmursprung in Rasterzellen */
 }field_t;
 
 

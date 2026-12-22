@@ -9,6 +9,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 #include "init_sgame.h"
 #include "function_snake.h"
@@ -23,18 +24,35 @@
 *******************************************************/
 void UpdateAnimation(snake_t *snake, field_t *field)
 {
-    field_segment_t* tile;
+    field_segment_t* head_tile;
+    field_segment_t* tail_tile;
+
+    if (snake == NULL || field == NULL || field->tiles == NULL || snake->length < 1)
+        return;
 
     snake->progress += SPEED;
 
-    snake->seg[0].rast.offset.x = (snake->seg[0].dir.x) * snake->progress;
-    snake->seg[0].rast.offset.y = (snake->seg[0].dir.y) * snake->progress;
+    head_tile = Field_GetTile(field, snake->seg[0].pos.x, snake->seg[0].pos.y);
+    if (head_tile != NULL && head_tile->type == TILE_SNAKE)
+    {
+        head_tile->rast.size = RASTSIZE;
+        head_tile->rast.color = controlColor;
+        head_tile->rast.offset.x = snake->seg[0].dir.x * snake->progress;
+        head_tile->rast.offset.y = snake->seg[0].dir.y * snake->progress;
+        head_tile->rast.draw = 1;
+    }
 
-    snake->seg[snake->length - 1].rast.size.x = RAST - abs(snake->seg[snake->length - 1].dir.x) * (RAST - snake->progress);
-    snake->seg[snake->length - 1].rast.size.y = RAST - abs(snake->seg[snake->length - 1].dir.y) * (RAST - snake->progress);
+    tail_tile = Field_GetTile(field, snake->seg[snake->length - 1].pos.x, snake->seg[snake->length - 1].pos.y);
+    if (tail_tile != NULL && tail_tile->type == TILE_SNAKE)
+    {
+        tail_tile->rast.size.x = RAST - abs(snake->seg[snake->length - 1].dir.x) * (RAST - snake->progress);
+        tail_tile->rast.size.y = RAST - abs(snake->seg[snake->length - 1].dir.y) * (RAST - snake->progress);
 
-    snake->seg[snake->length - 1].rast.offset.x = (snake->seg[snake->length - 1].dir.x < 0) * (RAST - snake->progress);
-    snake->seg[snake->length - 1].rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress); 
+        tail_tile->rast.offset.x = (snake->seg[snake->length - 1].dir.x < 0) * (RAST - snake->progress);
+        tail_tile->rast.offset.y = (snake->seg[snake->length - 1].dir.y < 0) * (RAST - snake->progress);
+        tail_tile->rast.color = COLOR_WHITE;
+        tail_tile->rast.draw = 1;
+    }
 
     return;
   }
@@ -45,50 +63,50 @@ void UpdateAnimation(snake_t *snake, field_t *field)
     Funktion update Rasterlogik und steuerung.
     Kollisionsprüfung und wachstumsprüfung
 *******************************************************/
-void UpdateLogic(snake_t* snake, field_t* field)
+void UpdateLogic(snake_t* snake, field_t* field, food_t* food)
 {
     int i;
     field_segment_t* tile;
 
     if (snake->progress >= RAST)
     {
-        tile = Field_GetTile(field, snake->seg[snake->length - 1].rast.pos.x, snake->seg[snake->length - 1].rast.pos.y);
-        if (tile != NULL)
+        if ((tile = Field_GetTile(field, snake->seg[snake->length - 1].pos.x, snake->seg[snake->length - 1].pos.y)) != NULL && tile->type == TILE_SNAKE)
         {
             tile->type = TILE_EMPTY;
         }
 
         for (i = snake->length - 1; i > 0; i--)
         {
-            tile = Field_GetTile(field, snake->seg[i - 1].rast.pos.x, snake->seg[i - 1].rast.pos.y);
             snake->seg[i] = snake->seg[i - 1];
         }
-
-        snake->seg[snake->length - 1].rast.color = COLOR_WHITE;
-        snake->seg[0].rast.pos = snake->target.pos;
+        
+        snake->seg[0].pos = snake->target;
         snake->progress = 0;
+
+        if((tile = Field_GetTile(field, snake->seg[0].pos.x, snake->seg[0].pos.y)) != NULL && tile->type == TILE_EMPTY)
+        {
+            tile->type = TILE_SNAKE;
+        }
     }
 
     SetTurn(snake, InputControl());
 
-    if (snake->seg[0].rast.pos.x == snake->target.pos.x && snake->seg[0].rast.pos.y == snake->target.pos.y)
+    if (snake->seg[0].pos.x == snake->target.x && snake->seg[0].pos.y == snake->target.y)
     {
         snake->seg[0].dir = snake->dir;
 
-        snake->target.pos.x = snake->seg[0].rast.pos.x + snake->dir.x;
-        snake->target.pos.y = snake->seg[0].rast.pos.y + snake->dir.y;
+        snake->target.x = snake->seg[0].pos.x + snake->dir.x;
+        snake->target.y = snake->seg[0].pos.y + snake->dir.y;
 
-        tile = Field_GetTile(field, snake->target.pos.x, snake->target.pos.y);
-        if (tile == NULL)
+        if ((tile = Field_GetTile(field, snake->target.x, snake->target.y))==NULL)
         {
-            fprintf(stderr, "Fehler: Ungültige Tile-Koordinaten (%d, %d)\n", snake->target.pos.x, snake->target.pos.y);
+            fprintf(stderr, "Fehler: Ungültige Tile-Indizes (%d, %d)\n", snake->target.x, snake->target.y);
             return;
         }
 
         switch (tile->type)
         {
         case TILE_EMPTY:
-        tile->type = TILE_SNAKE;
             break;
         case TILE_WALL:
             gamestate = gameover;
@@ -100,8 +118,8 @@ void UpdateLogic(snake_t* snake, field_t* field)
             gamestate = gameover;
             break;
         case TILE_FOOD:
+            EeatFood(snake, food, field);
             tile->type = TILE_SNAKE;
-            EeatFood(snake, &apple, field);
             break;
         default:
             break;
@@ -155,15 +173,15 @@ void EeatFood(snake_t* snake, food_t* food, field_t* field)
         snake->seg[snake->length - i] = snake->seg[snake->length - food->value - 1];
     }
     
-    if (!GenFood(food, snake, field))
-     gamestate = gameover;
-     
-     score += food->value;
-     
-     if (score > highscore)
-     {
-         highscore = score;
-     }
+    if (!GenFood(food, field))
+        gamestate = gameover;
+
+    score += food->value;
+
+    if (score > highscore)
+    {
+        highscore = score;
+    }
 }
 
 void SetTurn(snake_t* snake, coordinates_t requestedDirection)
@@ -180,42 +198,26 @@ void SetTurn(snake_t* snake, coordinates_t requestedDirection)
     return;
 }
 
-/******************************************************
-    Belegt Sschlange ein Rasterfeld und gibt 1 zurück,
-     wenn das Feld frei ist, sonst 0
-*******************************************************/
-static int SnakeOccupiesTile(const snake_t* snake, int x, int y)
-{
-    for (int i = 0; i < snake->length; i++)
-    {
-        if (snake->seg[i].rast.pos.x == x && snake->seg[i].rast.pos.y == y)
-            return 1;
-    }
-
-    return 0;
-}
-
 
 /******************************************************
     Funktion Food für Schlange generieren
     zufallszahl im feld und nicht auf der Schlange
 *******************************************************/
-int GenFood(food_t* food, snake_t* snake, field_t* field)
+int GenFood(food_t* food, field_t* field)
 {
     int free_tiles = 0;
     int selected_tile;
 
-    if (food == NULL || snake == NULL || field == NULL || field->tiles == NULL)
+    if (food == NULL || field == NULL || field->tiles == NULL)
         return 0;
 
     for (int y = 0; y < field->size.y; y++)
     {
         for (int x = 0; x < field->size.x; x++)
         {
-            field_segment_t* tile = Field_GetTile(field, x+field->drawOrigin.x, y+field->drawOrigin.y);
+            field_segment_t* tile = Field_GetTile(field, x, y);
 
-            if (tile->type == TILE_EMPTY &&
-                !SnakeOccupiesTile(snake, x + field->drawOrigin.x, y + field->drawOrigin.y))
+            if (tile != NULL && tile->type == TILE_EMPTY)
                 free_tiles++;
         }
     }
@@ -229,18 +231,19 @@ int GenFood(food_t* food, snake_t* snake, field_t* field)
     {
         for (int x = 0; x < field->size.x; x++)
         {
-            field_segment_t* tile = Field_GetTile(field, x+ field->drawOrigin.x, y+field->drawOrigin.y);
+            field_segment_t* tile = Field_GetTile(field, x, y);
 
-            if (tile->type == TILE_EMPTY &&
-                !SnakeOccupiesTile(snake, x + field->drawOrigin.x, y + field->drawOrigin.y))
+            if (tile != NULL && tile->type == TILE_EMPTY)
             {
                 if (selected_tile == 0)
                 {
-                    food->rast.pos.x = x + field->drawOrigin.x;
-                    food->rast.pos.y = y + field->drawOrigin.y;
-                    food->rast.draw = 1;
+                    food->pos.x = x;
+                    food->pos.y = y;
                     tile->type = TILE_FOOD;
-                    tile->rast.draw = 0;
+                    tile->rast.size = food->rast.size;
+                    tile->rast.offset = food->rast.offset;
+                    tile->rast.color = food->rast.color;
+                    tile->rast.draw = 1;
                     return 1;
                 }
 

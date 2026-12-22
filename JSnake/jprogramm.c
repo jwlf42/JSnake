@@ -155,10 +155,10 @@ void GameLoop()
 	//DrawGame();
 	while(CheckDDE(&gamestate)==0)
 	{
-		UpdateLogic(&Jsnake, &gamefield);
+		UpdateLogic(&Jsnake, &gamefield, &apple);
 		if (gamestate != running)
 			break;
-		UpdateAnimation(&Jsnake);
+		UpdateAnimation(&Jsnake, &gamefield);
 		DrawGame();
 		Sleep(14);
 	}
